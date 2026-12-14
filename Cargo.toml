@@ -1,0 +1,14 @@
+[package]
+publish = false
+name = "softbody-sim"
+version = "0.40.0+studio.1"
+edition = "2024"
+rust-version = "1.85"
+description = "CPU simulation of rods, cloth and tetrahedral solids with batch controls for training"
+license = "Apache-2.0"
+readme = "README.md"
+exclude = ["**/__pycache__/", "**/*.pyc", "**/*.pyo"]
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+path = "src/lib.rs"

@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Softbody Studio · 双软垫接触实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09111b;color:#ecf4fa;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;--edge:#2a394a;--a:#55e2cf;--low:#9fb3c4;--b:#ffba71}
+main{max-width:1760px;margin:auto;padding:0 2.4vw 24px}header,.row,.group,.buttons,label{display:flex;align-items:center;gap:9px}
+header,.row,label{justify-content:space-between}header{height:70px}header strong{font-size:19px;letter-spacing:.7px}
+.tag{color:var(--a);background:#103333;padding:3px 8px;border-radius:5px;font:12px Consolas,monospace}
+small,footer,.muted{color:var(--low);font-size:12px}h1,h2,p{margin:0}h1{font-size:18px;font-weight:600}
+h2{font-size:14px}button,select{color:#dce7f3;font:inherit;cursor:pointer;border-radius:7px;border:1px solid #374c5f;background:#182939;padding:7px 12px}
+button:hover:not(:disabled),select:hover{border-color:var(--a)}button[aria-pressed=true]{border-color:#24675f;color:var(--a);background:#103632}button:disabled{opacity:.45;cursor:default}
+.layout{display:grid;grid-template-columns:276px minmax(0,1fr);gap:15px}
+aside,.work,.trace,.analysis{background:#111f2d;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+aside{display:flex;flex-direction:column}section{padding:16px 18px}aside section+section{border-top:1px solid var(--edge)}
+aside h2{color:#a9c0d3;margin-bottom:14px}#preset{font-size:13px;width:100%;margin:10px 0 8px}
+label{margin-top:10px;font-size:13px}.number{width:70px;text-align:right;padding:3px;color:var(--a);background:#0a1621;border:1px solid var(--edge);border-radius:5px;font:15px Consolas}
+input[type=range]{width:100%;margin:7px 0 3px;accent-color:var(--a);height:12px;cursor:pointer}
+.buttons{gap:6px;flex-wrap:wrap}.buttons button,.group button{font-size:12px;padding:6px 9px}
+.buttons button{flex:1;white-space:nowrap}.primary{background:var(--a);color:#072f31;border:0;font-weight:700;padding:10px 14px}
+#run{width:100%;margin-top:13px}#cancel{width:100%;margin-top:12px}#notice{font-size:12px;margin-top:8px;color:var(--low);overflow-wrap:anywhere}
+progress{height:5px;width:100%;accent-color:var(--a)}[hidden]{display:none!important}
+.right{display:flex;flex-direction:column;gap:14px;min-width:0}.work{flex:auto;display:flex;flex-direction:column}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:13px 0;border-bottom:1px solid var(--edge)}
+.stats div{padding-left:20px}.stats div+div{border-left:1px solid var(--edge)}.stats strong{display:block;font:600 25px/1.4 Consolas,monospace}
+.scene{height:clamp(415px,54vh,765px);position:relative;background:radial-gradient(ellipse at 52% 48%,#1b3547,#0b1724 78%);flex:auto;overflow:hidden}
+#view{display:block;width:100%;height:100%;cursor:grab;touch-action:none}#view:active{cursor:grabbing}
+.tools{position:absolute;top:14px;left:14px;right:14px;flex-wrap:wrap;pointer-events:none}.tools>*{pointer-events:auto}
+.legend{position:absolute;bottom:14px;left:18px;width:min(250px,59%);pointer-events:none;font-size:12px}.legend .row{font:11px Consolas;color:#cedce8}
+.ramp{height:7px;border-radius:3px;margin:5px 0;background:linear-gradient(90deg,#2552b5,#178fe3,#23cfbd,#bee469,#ffba42,#ef5543)}
+#tip{position:absolute;display:none;pointer-events:none;background:#071720ed;border:1px solid var(--edge);border-radius:6px;padding:7px 10px}
+.transport{border-top:1px solid var(--edge);padding:11px 16px}.transport input{flex:1;min-width:36px;margin:0}.transport button,.transport select{font-size:13px}
+#time{font:14px Consolas}#phase{min-width:4em;text-align:center;color:var(--a)}
+.under{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}#chart{width:100%;height:108px;display:block;margin-top:5px;cursor:crosshair}
+.analysis p{font-size:13px;line-height:1.75;color:#c5d7e6;margin-top:8px}.analysis small{display:block;margin-top:7px}footer{margin-top:13px}
+summary{cursor:pointer}footer p{max-width:960px;margin:9px 0}#err{padding:10px 14px;border:1px solid #af6338;color:#ffd1ab;background:#2a1d1b;border-radius:9px;overflow-wrap:anywhere}
+@media(max-width:1100px){.layout{grid-template-columns:240px minmax(0,1fr)}section{padding:12px}.group{gap:5px}.group button{padding:6px}.stats div{padding-left:12px}.stats strong{font-size:21px}.hide{display:none}}
+@media(max-width:870px){.layout{display:flex;flex-direction:column}.right{order:-1}aside{display:grid;grid-template-columns:1fr 1fr}.scene{height:410px}header{height:60px}.tools{left:9px;top:9px;right:9px}.buttons{gap:4px}.group{flex-wrap:wrap}}
+@media(max-width:620px){.under,aside{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:9px}.stats strong{font-size:18px}.stats div{border:none!important}.scene{height:385px}.tag,#phase,.narrow{display:none}header strong{font-size:15px}.transport{gap:6px;padding:8px}.transport button,.transport select{padding:6px}.tools{gap:5px}.group button{font-size:11px}header{height:auto;padding:12px 0;flex-wrap:wrap}}
+</style>
+<main>
+<header><div class="group"><svg width="32" height="35" viewBox="0 0 34 36" fill="none" stroke="#55e2cf" stroke-linejoin="round" stroke-width="1.8"><path d="M17 2 32 10 17 18 2 10Z M2 10V26L17 34 32 26V10 M17 18V34 M2 18 17 26 32 18"/></svg>
+<strong>SOFTBODY STUDIO</strong><span class="tag">Rust · WASM</span><span class="muted hide">　/　柔性接触实验台</span></div>
+<div class="group"><small class="hide" id="status">本机求解</small><button id="csv" disabled>↓ 力曲线 CSV</button><button id="json" disabled>↓ 完整数据 JSON</button><button id="feedback" disabled title="保存上次完整工况摘要，不含网格和原始数据，不会上传">↓ 反馈摘要</button></div></header>
+<div class="layout"><aside>
+<section><div class="row"><h1>双软垫滑动</h1><button style="font-size:12px" id="reset">重置</button></div>
+<select id="preset" aria-label="实验预设"><option value="0">标准工况 · 有摩擦</option><option value="1">对照工况 · 无摩擦</option><option value="2">柔软上垫 · 低摩擦</option><option value="3">原位压入 · 无横移</option><option value="4" disabled>自定义参数</option></select>
+<div class="buttons"><button id="import">导入上垫</button><button id="sample">导出上垫</button></div>
+<input hidden type="file" id="file" accept=".json"><small id="model"></small></section>
+<section><h2>材料与接触</h2><div id="materials"></div></section>
+<section><h2>驱动位移</h2><div id="motion"></div><small>初始间隙 4 mm，按位移加载</small></section>
+<section><div class="row"><h2 style="margin:0">物理子步</h2><small>XPBD · 8 次迭代</small></div>
+<div class="buttons" style="margin-top:10px"><button id="fast" aria-pressed="true">0.50 ms</button><button id="fine" aria-pressed="false">0.25 ms</button></div>
+<button id="run" class="primary">开始求解</button><button id="cancel" hidden>停止求解</button>
+<progress id="progress" max="161" value="0"></progress><div id="notice" role="status"></div></section></aside>
+<div class="right"><div hidden id="err" role="alert"></div>
+<div class="work"><div class="stats">
+<div><small>法向力 · N</small><strong id="normal" style="color:var(--a)">—</strong></div>
+<div><small>切向力 X · N</small><strong id="shear" style="color:var(--b)">—</strong></div>
+<div><small>应力峰值 · kPa</small><strong id="stress">—</strong></div>
+<div><small>受力点 / 采样点</small><strong id="active">—</strong></div></div>
+<div class="scene"><canvas id="view" aria-label="三维应力场，拖动旋转，滚轮缩放"></canvas>
+<div class="tools row"><div class="group"><button id="mesh" aria-pressed="true">网格</button><button id="arrows" aria-pressed="false">接触力</button><button id="split" aria-pressed="false">分开展示</button><button id="move" aria-pressed="false">拖动加载</button></div>
+<div class="group"><button id="top">俯视</button><button id="home">视角复位</button></div></div>
+<div class="legend">von Mises 等效应力　<small>kPa</small><div class="ramp"></div><div class="row"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span><span>≥30</span></div></div><div id="tip"></div></div>
+<div class="transport row"><button id="play">▶ 播放</button><span id="time">0.00 s</span><input type="range" id="slider" aria-label="回放时刻" min="0" max="160" value="0"><span id="phase"></span><select id="speed" aria-label="播放速度"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></div></div>
+<div class="under"><section class="trace"><div class="row"><h2>界面合力 · N</h2><small><span style="color:var(--a)">● 法向</span>　<span style="color:var(--b)">● 切向 X</span></small></div><canvas id="chart"></canvas></section>
+<section class="analysis"><div class="row"><h2>力学检查</h2><small id="state"></small><button id="check" style="font-size:12px;padding:4px 8px" disabled>步长复核</button></div><p id="findings"></p><small id="compare"></small></section></div>
+</div></div>
+<footer><details><summary>使用说明 · 导入格式 · 求解边界</summary>
+<p>Studio Preview 1 · “反馈摘要”在本地生成 Markdown，包含上一次完整求解的输入参数、网格规模、求解器摘要和力学指标。请先审阅，再自行提交到项目 Issues。无需附上原始网格或完整 JSON。</p>
+<p>“步长复核”保持模型和加载不变，切换到另一物理子步并重算。实线是当前结果，虚线是上次结果。峰值差按细步减粗步计算，两条力曲线的均方根差使用全部 801 个时刻。仅评估时间离散敏感性，不能据此判定网格收敛或实物精度。</p>
+<p>修改设置后点“开始求解”。也可启用“拖动加载”，在画布向右拖动增加横移，向下拖动增加压入，松手后重新计算。普通拖动旋转视角，滚轮缩放，移到表面可查看单元应力。分开展示仅将上垫画面上移 26 mm。力箭头表示下垫受到的力。</p>
+<p>上垫 JSON 包含 nodes_mm 三维节点坐标和 tetrahedra 四面体零基索引。按最大 Z 平面驱动，最小 Z 平面上的节点用于接触；底面高度为 4 mm。先导出内置模型作为模板。仅支持平底单体，底部探针须始终位于下垫范围内。下垫固定为 140 × 74 × 28 mm。</p>
+<p>稳定 Neo-Hookean，泊松比 0.25，密度 1000 kg/m³，重力为零，阻尼 35/s。每 2 ms 记录平均力，每 10 ms 保存三维场。接触沿固定竖直方向投影，无侧壁碰撞和材料损伤模型。几何穿透为帧末探针读数。数据仅为数值仿真，未经实物标定。</p></details></footer>
+</main>
+<script id="worker" type="text/plain">__WORKER__</script>
+<script>
+const binary='__WASM__',solverHash='__HASH__',defaults=__MESH__;
+const $=id=>document.getElementById(id),cv=$('view'),chart=$('chart'),enabled=id=>$(id).getAttribute('aria-pressed')==='true';
+let data,scene=0,frame=0,yaw=.55,pitch=.54,zoom=1,hits=[];
+__DRAW__
+__APP__
+</script></html>

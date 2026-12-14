@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>软体滑动接触 · 三维实验台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09111b;color:#eaf3fa;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;--edge:#273847;--a:#55e2cf;--b:#ffb863;--low:#9aafbf}
+main{max-width:1560px;margin:auto;padding:0 3% 22px}header,.row,.tools,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:68px;border-bottom:1px solid var(--edge)}.brand{display:flex;align-items:center;gap:12px;font-size:17px;letter-spacing:1px;font-weight:600}.minor,small{color:var(--low);font-size:12px}
+header .minor{font:12px Consolas,monospace;letter-spacing:1.4px}h1{font-size:24px;letter-spacing:.3px;margin:0}h2{font-size:15px;font-weight:600;margin:0}
+.intro{margin:18px 0}.intro p{margin:3px 0 0;color:var(--low)}button,select{border:1px solid #36495b;border-radius:7px;background:#182736;color:#dce7f3;padding:7px 13px;cursor:pointer;font:inherit}
+button:hover,select:hover{border-color:var(--a)}button[aria-pressed=true],.accent{color:var(--a);background:#113732;border-color:#29645d}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.panel,aside{background:#101d2a;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.panel{display:flex;flex-direction:column}.scene{flex:auto}
+.scene{position:relative;height:clamp(410px,54vh,710px);background:radial-gradient(ellipse at 52% 48%,#1b3446,#0b1724 78%);overflow:hidden}
+#view{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#view:active{cursor:grabbing}.tools{position:absolute;left:16px;top:15px;right:16px;flex-wrap:wrap;pointer-events:none}.tools>*{pointer-events:auto}.tools button{font-size:12px;padding:6px 10px}
+.actions{justify-content:flex-start;gap:6px;flex-wrap:wrap}.bar{background:linear-gradient(90deg,#2552b5,#178fe3,#23cfbd,#bee469,#ffba42,#ef5543);height:8px;border-radius:3px;margin:6px 0 1px}
+.legend{position:absolute;bottom:15px;left:18px;width:min(300px,60%);font-size:12px;pointer-events:none}.legend .row{font:11px Consolas,monospace;color:#c3d5e6}
+#tip{position:absolute;pointer-events:none;display:none;padding:8px 12px;background:#08141bec;color:white;border:1px solid #465a69;border-radius:7px}
+.controls{border-top:1px solid var(--edge);padding:12px 17px}.controls button{white-space:nowrap}#play{color:#072a29;background:var(--a);font-weight:700;width:82px;border:0}
+input{min-width:0;flex:1;accent-color:var(--a);cursor:pointer}.clock{font:14px Consolas,monospace;white-space:nowrap}#phase{color:var(--a);min-width:4em}
+aside{display:flex;flex-direction:column}section{padding:16px 18px}section+section{border-top:1px solid var(--edge)}.key{color:var(--a);font-weight:600}
+.numbers{display:grid;grid-template-columns:1fr 1fr;gap:16px 6px;margin-top:13px}.numbers b{font:600 23px/1.6 Consolas,monospace;display:block}.numbers div:first-child b{color:var(--a)}.numbers div:nth-child(2) b{color:var(--b)}
+#chart{width:100%;height:106px;margin:10px 0 0;display:block;cursor:crosshair}.item{padding:5px 0;font-size:13px}.item span{color:#aec3d1}
+.note{background:#122636;flex:1;color:#c0d6e4}.note p{font-size:13px;margin:5px 0 0}footer{padding:15px 2px 0;color:#98adc0;font-size:12px}a{color:#8de1d6;text-decoration:none}summary{cursor:pointer}details p{max-width:980px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.intro,.tools{align-items:flex-start}.intro{flex-wrap:wrap}.scene{height:465px}aside{display:grid;grid-template-columns:1fr 1fr}.note{border-left:1px solid var(--edge)}}
+@media(max-width:610px){main{padding:0 10px 15px}header{height:52px}.brand{font-size:14px}header .minor,.hide{display:none}h1{font-size:20px}.intro{margin:12px 0}.intro p{font-size:12px}.scene{height:385px}.tools{left:8px;top:8px;right:8px}.tools button{padding:6px}.controls{padding:10px}.controls .row{gap:5px}.clock{font-size:12px}#play{width:auto}.controls select{padding:6px 3px}.numbers b{font-size:20px}aside{display:block}.legend{width:65%}}
+@media(max-width:410px){#phase{display:none}.tools .actions{gap:3px}.tools{gap:4px}.tools button{font-size:11px;padding:5px}.scene{height:360px}}
+</style>
+<main>
+<header><div class="brand"><svg width="33" height="36" viewBox="0 0 34 36" fill="none" stroke="#55e2cf" stroke-linejoin="round" stroke-width="1.8"><path d="M17 2 32 10 17 18 2 10Z M2 10V26L17 34 32 26V10 M17 18V34 M2 18 17 26 32 18"/></svg>SOFTBODY SIM <span class="minor"> /　MECHANICS LAB　04</span></div><span class="key">●　仿真回放</span></header>
+<div class="row intro"><div><h1>柔性接触与滑移</h1><p>压入 10 mm　/　横移 60 mm　/　抬起释放</p></div>
+<div class="actions"><button id="rough" aria-pressed="true">有摩擦　μ 0.35</button><button id="smooth" aria-pressed="false">无摩擦　μ 0</button></div></div>
+<div class="layout"><div class="panel"><div class="scene">
+<canvas id="view" aria-label="拖动旋转三维网格，滚轮缩放，悬停查看表面单元应力"></canvas>
+<div class="tools"><div class="actions"><button id="mesh" aria-pressed="true">单元网格</button><button id="arrows" aria-pressed="false">接触力矢量</button><button id="split" aria-pressed="false">分开展示</button></div>
+<div class="actions"><button id="top">俯视</button><button id="home">复位视角</button></div></div>
+<div class="legend">von Mises 等效应力　<span class="minor">kPa</span><div class="bar"></div><div class="row"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span><span>≥30</span></div></div>
+<div id="tip"></div></div>
+<div class="controls"><div class="row"><button id="play">▶ 播放</button><span class="clock" id="time"></span><input type="range" min="0" max="160" value="70" id="slider" aria-label="回放时间"><span id="phase"></span><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option></select></div></div>
+</div>
+<aside><section><div class="row"><h2>接触读数</h2><small>当前帧</small></div><div class="numbers">
+<div><small>法向力 · N</small><b id="fn"></b></div><div><small>切向力 X · N</small><b id="ft"></b></div>
+<div><small>应力峰值 · kPa</small><b id="stress"></b></div><div><small>受力点 / 采样点</small><b id="active"></b></div></div></section>
+<section><div class="row"><h2>界面合力</h2><small><span style="color:#55e2cf">● 法向</span>　<span style="color:#ffb863">● 切向 X</span></small></div><canvas id="chart" aria-label="点击力曲线跳转时间"></canvas></section>
+<section><div class="row"><h2>材料与位置</h2><small>708 个四面体</small></div>
+<div class="item row"><span>上垫 / 下垫 杨氏模量</span>120 / 60 kPa</div>
+<div class="item row"><span>驱动端横移</span><b id="travel"></b></div><div class="item row"><span>相对初始配对已换面</span><b id="change"></b></div>
+<div class="item row"><span>当前最大穿透</span><b id="depth"></b></div></section>
+<section class="note"><h2 id="msg"></h2><p id="info"></p></section></aside></div>
+<footer><div class="row"><span>拖动旋转 · 滚轮缩放 · 悬停查询单元 · 空格播放</span><span class="hide">XPBD　/　子步 0.25 ms　/　每 10 ms 采样</span></div>
+<details><summary>计算方法与适用边界</summary>
+<p>每个物理子步将 16 个节点沿固定竖直方向投影到变形后的下垫表面。接触力为最近 2 ms 的平均力，箭头表示作用在下垫上的方向，分开展示只移动上垫的画面。色块取自相邻四面体的柯西应力，逐单元显示，不做节点平滑。峰值统计包含内部单元。换面数统计当前配对与初始配对不同的节点，分离时仍可有配对。</p>
+<p>适用于单层可投影表面。没有自动侧面和边缘碰撞，也未模拟损伤。带摩擦与无摩擦是两次独立仿真，未经实物标定。<a href="trace.csv">下载完整数值记录</a>　<a href="fields.json">原始回放字段</a></p></details></footer>
+</main>
+<script>
+const data=__FIELDS__, $=id=>document.getElementById(id);
+let scene=1, frame=70, yaw=.55, pitch=.54, zoom=1, playing=false, clock=0, drag, hits=[];
+const cv=$('view'), chart=$('chart'), enabled=id=>$(id).getAttribute('aria-pressed')==='true';
+__DRAW__
+function graph(){
+ const [g,w,h]=prepare(chart),rows=data.scenes[scene].frames;
+ const x=i=>22+i/160*(w-36),y=v=>h-26-v*(h-36)/30;
+ g.font='11px Consolas';g.fillStyle='#a9bfce';g.textAlign='right';
+ for(let v of [0,10,20,30]){line(g,[22,y(v)],[w-12,y(v)],'#304454');g.fillText(v,17,y(v)+4)}
+ g.textAlign='center';for(let i=0;i<=160;i+=40)g.fillText((i/100).toFixed(1)+'s',x(i),h-4);
+ line(g,[x(frame),5],[x(frame),h-20],'#effaff99');
+ for(let [key,col] of [['normal_n','#55e2cf'],['shear_n','#ffb863']]){
+  g.beginPath();rows.forEach((r,i)=>g.lineTo(x(i),y(r[key])));g.strokeStyle=col;g.lineWidth=2;g.stroke();
+  g.beginPath();g.arc(x(frame),y(rows[frame][key]),3.5,0,Math.PI*2);g.fillStyle=col;g.fill();
+ }
+}
+function show(){
+ const r=data.scenes[scene].frames[frame],other=data.scenes[1-scene].frames[frame];
+ $('slider').value=frame;$('time').textContent=r.time_s.toFixed(2)+' s';
+ $('phase').textContent=frame<20?'压入':frame<40?'保持':frame<100?'横向滑动':frame<120?'静置':frame<140?'抬起':'释放';
+ $('fn').textContent=r.normal_n.toFixed(2);$('ft').textContent=r.shear_n.toFixed(2);
+ $('stress').textContent=Math.max(...r.parts.flatMap(p=>p.vm)).toFixed(2);
+ $('active').textContent=r.active+' / 16';$('travel').textContent=r.travel_mm.toFixed(1)+' mm';
+ $('change').textContent=r.remapped+' / 16';$('depth').textContent=Math.max(0,-1000*r.gap_mm).toFixed(2)+' µm';
+ $('msg').textContent=enabled('split')?'分开展示 · 上垫上移 26 mm':'同一时刻对照';
+ $('info').textContent=(scene?'无摩擦':'有摩擦')+'时，法向力 '+other.normal_n.toFixed(2)+' N，切向力 '+other.shear_n.toFixed(2)+' N。'+(enabled('split')?'画面分离不改变力学计算。':'切换摩擦条件可对照同一时刻的应力分布。');
+ $('tip').style.display='none';render();graph();
+}
+let requestId=0;
+function pause(){playing=false;cancelAnimationFrame(requestId);$('play').textContent='▶ 播放'}
+function animate(t){
+ if(!playing)return;
+ frame=clamp(Math.floor((t-clock)*Number($('speed').value)/10),0,160);
+ show();if(frame>=160)pause();else requestId=requestAnimationFrame(animate);
+}
+$('play').onclick=()=>{if(playing)return pause();if(frame===160)frame=0;
+ playing=true;clock=performance.now()-10*frame/Number($('speed').value);$('play').textContent='Ⅱ 暂停';requestId=requestAnimationFrame(animate)};
+$('speed').onchange=()=>{clock=performance.now()-10*frame/Number($('speed').value)};
+$('slider').oninput=e=>{pause();frame=Number(e.target.value);show()};
+chart.onclick=e=>{pause();frame=clamp(Math.round((e.offsetX-22)*160/(chart.clientWidth-36)),0,160);show()};
+for(const id of ['mesh','arrows','split'])$(id).onclick=()=>{$(id).setAttribute('aria-pressed',String(!enabled(id)));show()};
+for(const id of ['rough','smooth'])$(id).onclick=()=>{scene=Number(id==='rough');for(const name of ['rough','smooth'])$(name).setAttribute('aria-pressed',String(name===id));show()};
+$('home').onclick=()=>{yaw=.55;pitch=.54;zoom=1;show()};$('top').onclick=()=>{yaw=0;pitch=1.5707;zoom=1;show()};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch];$('tip').style.display='none'};
+cv.onlostpointercapture=()=>drag=null;cv.onpointerleave=()=>$('tip').style.display='none';
+cv.onpointermove=e=>{
+ if(drag){yaw=drag[2]+(e.clientX-drag[0])*.009;pitch=clamp(drag[3]+(e.clientY-drag[1])*.008,.12,1.5707);render();return}
+ const x=e.offsetX,y=e.offsetY,tip=$('tip');tip.style.display='none';
+ for(let j=hits.length-1;j>=0;j--){
+  const {a,b,c,id,k,v}=hits[j];
+  if(cross(a,b,x,y)<=0&&cross(b,c,x,y)<=0&&cross(c,a,x,y)<=0){
+   tip.textContent=(k?'下垫':'上垫')+'  #'+id+'　'+v.toFixed(3)+' kPa';
+   tip.style.cssText='display:block;left:'+Math.min(x+12,cv.clientWidth-202)+'px;top:'+Math.max(0,y-48)+'px';break;
+  }
+ }
+};
+cv.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.55,3);show()};
+window.onkeydown=e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('play').click()}};
+new ResizeObserver(show).observe(cv);show();
+</script></html>
